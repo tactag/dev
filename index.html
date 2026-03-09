@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TACTAG — Developer Hub</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='8' width='84' height='26' rx='5' fill='%23ff3c00'/><rect x='36' y='8' width='28' height='84' rx='5' fill='%23ff3c00'/><path d='M62 5 L35 52 L52 52 L38 95 L65 48 L48 48 Z' fill='%230a0a0c'/><path d='M60 8 L36 50 L51 50 L38 92 L63 50 L48 50 Z' fill='%23fff'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red:    #ff3c00;
+    --black:  #0a0a0c;
+    --mid:    #141416;
+    --card:   #18181a;
+    --border: #242426;
+    --dim:    #444;
+    --muted:  #666;
+    --text:   #e8e8e6;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* grain */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* grid */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── WORDMARK ── */
+  .wm {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    text-decoration: none;
+    line-height: 1;
+  }
+  .wm .act { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.04em; color: #fff; }
+  .wm .ag  { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.04em; color: var(--red); }
+
+  /* ── LAYOUT ── */
+  main {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 80px 32px 64px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    margin-bottom: 64px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.1s;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+
+  .domain-badge {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--red);
+    border: 1px solid rgba(255,60,0,0.3);
+    padding: 5px 12px;
+    border-radius: 3px;
+  }
+
+  .hero-title {
+    margin-bottom: 16px;
+  }
+
+  .hero-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+    letter-spacing: 0.02em;
+    max-width: 540px;
+  }
+
+  .hero-desc strong { color: var(--text); font-weight: 600; }
+
+  /* ── SECTION ── */
+  .block {
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .block:nth-child(2) { animation-delay: 0.2s; }
+  .block:nth-child(3) { animation-delay: 0.3s; }
+  .block:nth-child(4) { animation-delay: 0.4s; }
+  .block:nth-child(5) { animation-delay: 0.5s; }
+
+  .block-label {
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .block-label::before {
+    content: '';
+    display: block;
+    width: 16px;
+    height: 1px;
+    background: var(--red);
+  }
+
+  /* ── STACK ── */
+  .stack-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .stack-tag {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 4px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .stack-tag:hover { border-color: var(--red); color: var(--red); }
+
+  /* ── LINKS ── */
+  .link-list { display: flex; flex-direction: column; gap: 2px; }
+
+  .link-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    transition: border-color 0.2s, background 0.2s;
+    margin-bottom: 6px;
+  }
+
+  .link-item:hover { border-color: var(--red); background: #1e1e20; }
+
+  .link-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .link-icon {
+    width: 32px;
+    height: 32px;
+    background: rgba(255,60,0,0.07);
+    border: 1px solid rgba(255,60,0,0.15);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .link-meta { display: flex; flex-direction: column; gap: 2px; }
+  .link-name { color: var(--text); font-size: 12px; letter-spacing: 0.05em; }
+  .link-sub  { color: var(--dim); font-size: 10px; letter-spacing: 0.1em; }
+
+  .link-arrow { color: var(--dim); font-size: 14px; transition: color 0.2s, transform 0.2s; }
+  .link-item:hover .link-arrow { color: var(--red); transform: translate(2px, -2px); }
+
+  /* ── APPS MINI ── */
+  .app-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .app-mini {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 18px;
+    text-decoration: none;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .app-mini::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--red);
+    transition: width 0.3s ease;
+  }
+
+  .app-mini:hover { border-color: var(--red); background: #1e1e20; }
+  .app-mini:hover::before { width: 100%; }
+
+  .app-mini-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.05em;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .app-mini-tag {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .app-mini-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-top: 4px;
+  }
+
+  .dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+  }
+  .dot.live     { background: #00e676; box-shadow: 0 0 5px rgba(0,230,118,0.5); animation: blink 2s ease-in-out infinite; }
+  .dot.building { background: #ffb300; }
+
+  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 720px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .footer-copy {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--dim);
+  }
+
+  .footer-link {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dim);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-link:hover { color: var(--red); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    main { padding: 56px 20px 48px; }
+    .app-row { grid-template-columns: 1fr; }
+    .header-top { flex-direction: column; align-items: flex-start; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<main>
+
+  <!-- ── HEADER ── -->
+  <header>
+    <div class="header-top">
+      <a href="https://tactag.app" class="wm" style="font-size:28px;">
+        <svg width="24" height="24" viewBox="0 0 100 100" fill="none" style="flex-shrink:0;margin-right:1px;">
+          <rect x="8" y="8" width="84" height="26" rx="5" fill="#ff3c00"/>
+          <rect x="36" y="8" width="28" height="84" rx="5" fill="#ff3c00"/>
+          <path d="M62 5 L35 52 L52 52 L38 95 L65 48 L48 48 Z" fill="#0a0a0c"/>
+          <path d="M60 8 L36 50 L51 50 L38 92 L63 50 L48 50 Z" fill="#fff"/>
+        </svg>
+        <span class="act">ACT</span><span class="ag">AG</span>
+      </a>
+      <div class="domain-badge">tactag.dev</div>
+    </div>
+
+    <div class="hero-title">
+      <div style="font-size:11px;letter-spacing:0.35em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Developer Hub</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,6vw,56px);letter-spacing:0.03em;color:#fff;line-height:1;">
+        Tact <span style="color:var(--red);">Automation</span> Gateway
+      </div>
+    </div>
+
+    <p class="hero-desc">
+      Solo dev. Field operations background.
+      Building <strong>precision tools</strong> for retail teams, workforce accountability,
+      and workflow automation — one deliberate app at a time.
+    </p>
+  </header>
+
+  <!-- ── STACK ── -->
+  <div class="block">
+    <div class="block-label">Stack</div>
+    <div class="stack-list">
+      <div class="stack-tag">Node.js</div>
+      <div class="stack-tag">Python</div>
+      <div class="stack-tag">React</div>
+      <div class="stack-tag">Firebase</div>
+      <div class="stack-tag">PostgreSQL</div>
+      <div class="stack-tag">Chrome Extensions</div>
+      <div class="stack-tag">PWA</div>
+      <div class="stack-tag">GitHub Pages</div>
+    </div>
+  </div>
+
+  <!-- ── APPS ── -->
+  <div class="block">
+    <div class="block-label">Apps</div>
+    <div class="app-row">
+      <div class="app-mini">
+        <div class="app-mini-name">TAG</div>
+        <div class="app-mini-tag">Team Accountability</div>
+        <div class="app-mini-status"><div class="dot building"></div>In Development</div>
+      </div>
+      <div class="app-mini">
+        <div class="app-mini-name">FieldSync</div>
+        <div class="app-mini-tag">Workforce Management</div>
+        <div class="app-mini-status"><div class="dot building"></div>In Development</div>
+      </div>
+      <a href="https://construe.tactag.app" target="_blank" class="app-mini">
+        <div class="app-mini-name">Construe</div>
+        <div class="app-mini-tag">Browser Extension</div>
+        <div class="app-mini-status"><div class="dot live"></div>Active</div>
+      </a>
+      <div class="app-mini">
+        <div class="app-mini-name">Automations</div>
+        <div class="app-mini-tag">Pipeline Suite</div>
+        <div class="app-mini-status"><div class="dot live"></div>Active</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── LINKS ── -->
+  <div class="block">
+    <div class="block-label">Links</div>
+    <div class="link-list">
+      <a href="https://tactag.app" class="link-item">
+        <div class="link-left">
+          <div class="link-icon">⌖</div>
+          <div class="link-meta">
+            <div class="link-name">tactag.app</div>
+            <div class="link-sub">Main site · Apps · About</div>
+          </div>
+        </div>
+        <div class="link-arrow">↗</div>
+      </a>
+      <a href="https://github.com/tactag" target="_blank" class="link-item">
+        <div class="link-left">
+          <div class="link-icon">⬡</div>
+          <div class="link-meta">
+            <div class="link-name">github.com/tactag</div>
+            <div class="link-sub">Repos · Source · Issues</div>
+          </div>
+        </div>
+        <div class="link-arrow">↗</div>
+      </a>
+      <a href="mailto:hello@tactag.app" class="link-item">
+        <div class="link-left">
+          <div class="link-icon">✉</div>
+          <div class="link-meta">
+            <div class="link-name">hello@tactag.app</div>
+            <div class="link-sub">Email · Inquiries · Collab</div>
+          </div>
+        </div>
+        <div class="link-arrow">↗</div>
+      </a>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-copy">© 2026 TACTAG</div>
+  <a href="https://tactag.app" class="footer-link">tactag.app →</a>
+</footer>
+
+</body>
+</html>
